@@ -1,7 +1,5 @@
-@'
 target
 .git
 .settings
 .classpath
 .project
-'@ | Out-File -Encoding ascii bank\.dockerignore
