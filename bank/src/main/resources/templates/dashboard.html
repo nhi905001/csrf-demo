@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tài khoản – Việt Hàn Bank (Demo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+  <div class="in">
+    <div class="logo"><span class="logo-mark">VH</span> Việt Hàn Bank</div>
+    <div class="who">
+      <span th:text="${me.fullName}">Họ tên</span>
+      <form th:action="@{/logout}" method="post" style="margin:0">
+        <button class="btn ghost" type="submit">Đăng xuất</button>
+      </form>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="alert success" th:if="${success}" th:text="${success}"></div>
+  <div class="alert error" th:if="${error}" th:text="${error}"></div>
+  <div class="alert success" th:if="${emailSuccess}" th:text="${emailSuccess}"></div>
+  <div class="alert error" th:if="${emailError}" th:text="${emailError}"></div>
+
+  <div class="grid">
+    <section class="card balance">
+      <small>Số dư khả dụng</small>
+      <div class="amount"><span th:remove="tag" th:text="${#numbers.formatInteger(me.balance,1,'POINT')}">0</span><span>VND</span></div>
+      <div class="meta">
+        <div>Số tài khoản<b th:text="${me.accountNumber}">0000000000</b></div>
+        <div>Tên đăng nhập<b th:text="${me.username}">user</b></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Chuyển tiền</h3>
+      <!-- th:action tự chèn input ẩn _csrf khi bật CSRF -->
+      <form th:action="@{/transfer}" method="post">
+        <label for="toAccount" style="margin-top:0">Số tài khoản nhận</label>
+        <input id="toAccount" name="toAccount" type="text" inputmode="numeric" required placeholder="VD: 9999999999">
+
+        <label for="amount">Số tiền (VND)</label>
+        <input id="amount" name="amount" type="number" min="1000" step="1000" required placeholder="VD: 500000">
+
+        <label for="note">Nội dung</label>
+        <input id="note" name="note" type="text" maxlength="100" placeholder="VD: Trả tiền ăn trưa">
+
+        <button class="btn block" type="submit">Chuyển tiền</button>
+      </form>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:24px">
+    <h3>Cài đặt tài khoản</h3>
+    <p class="hint" style="margin:0 0 16px">
+      Email nhận thông báo hiện tại: <b th:text="${me.email}">email@vidu.com</b>
+      — dùng để nhận liên kết khi bấm "Quên mật khẩu".
+    </p>
+    <!-- th:action tự thêm input ẩn _csrf khi demo.csrf.enabled=true -->
+    <form th:action="@{/change-email}" method="post" style="max-width:360px">
+      <label for="newEmail" style="margin-top:0">Đổi email nhận thông báo</label>
+      <input id="newEmail" name="newEmail" type="text" required placeholder="email-moi@vidu.com">
+      <button class="btn block" type="submit">Cập nhật email</button>
+    </form>
+
+    <div class="alert info" th:if="${_csrf != null}" style="margin-top:16px">
+      Bảo vệ CSRF: <b>BẬT</b> — token của form này: <code th:text="${_csrf.token}"></code>
+    </div>
+    <div class="alert error" th:if="${_csrf == null}" style="margin-top:16px">
+      Bảo vệ CSRF: <b>TẮT</b> (form không có token, mọi nơi gửi POST đều được chấp nhận)
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:24px">
+    <h3>Lịch sử giao dịch</h3>
+    <div class="empty" th:if="${#lists.isEmpty(history)}">Chưa có giao dịch nào.</div>
+    <table th:unless="${#lists.isEmpty(history)}">
+      <thead><tr><th>Thời gian</th><th>Nội dung</th><th>Đối tác</th><th style="text-align:right">Số tiền</th></tr></thead>
+      <tbody>
+        <tr th:each="t : ${history}">
+          <td th:text="${#temporals.format(t.createdAt,'dd/MM/yyyy HH:mm:ss')}">time</td>
+          <td th:text="${t.note}">note</td>
+          <td th:text="${t.fromAccount == me.accountNumber ? 'Gửi tới ' + t.toAccount : 'Nhận từ ' + t.fromAccount}">partner</td>
+          <td class="num" th:classappend="${t.fromAccount == me.accountNumber} ? 'out-amt' : 'in-amt'"
+              th:text="${(t.fromAccount == me.accountNumber ? '− ' : '+ ') + #numbers.formatInteger(t.amount,1,'POINT')}">0</td>
+        </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>

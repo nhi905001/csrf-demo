@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập – Việt Hàn Bank (Demo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<main class="auth">
+  <section class="auth-brand">
+    <div class="logo"><span class="logo-mark">VH</span> Việt Hàn Bank</div>
+    <div>
+      <h1>Chuyển tiền nhanh, an toàn.</h1>
+      <p>Hệ thống ngân hàng giả lập phục vụ bài demo tấn công CSRF.</p>
+    </div>
+    <div class="demo-note">
+      <b>Tài khoản demo</b><br>
+      Nạn nhân: <b>nan_nhan</b> / <b>123456</b><br>
+      Kẻ tấn công: <b>hacker</b> / <b>hacker123</b>
+    </div>
+  </section>
+
+  <section class="auth-form">
+    <form th:action="@{/login}" method="post">
+      <h2>Đăng nhập</h2>
+      <p class="sub">Nhập tài khoản để xem số dư và chuyển tiền.</p>
+      <div class="alert error" th:if="${param.error}">Sai tên đăng nhập hoặc mật khẩu.</div>
+      <div class="alert success" th:if="${param.logout}">Bạn đã đăng xuất.</div>
+
+      <label for="username">Tên đăng nhập</label>
+      <input id="username" name="username" type="text" autocomplete="username" required autofocus>
+
+      <label for="password">Mật khẩu</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+      <button class="btn block" type="submit">Đăng nhập</button>
+    </form>
+  </section>
+</main>
+</body>
+</html>

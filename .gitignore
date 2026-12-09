@@ -1,0 +1,9 @@
+@"
+target/
+.settings/
+.classpath
+.project
+.idea/
+*.log
+.env
+"@ | Out-File -Encoding ascii .gitignore
